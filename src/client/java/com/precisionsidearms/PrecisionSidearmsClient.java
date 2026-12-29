@@ -1,7 +1,6 @@
 package com.precisionsidearms;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.precisionsidearms.network.ModNetworking;
 import com.precisionsidearms.network.ModNetworking.AimStatePayload;
 import com.precisionsidearms.network.ModNetworking.FireWeaponPayload;
 import com.precisionsidearms.network.ModNetworking.ReloadWeaponPayload;
@@ -25,9 +24,13 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 
 public final class PrecisionSidearmsClient implements ClientModInitializer {
     private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(PrecisionSidearmsMod.id("controls"));
@@ -40,7 +43,6 @@ public final class PrecisionSidearmsClient implements ClientModInitializer {
         // 1. Register Reload Key (R)
         reloadKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.precision_sidearms.reload",
-                InputConstants.Type.KEYSYM,
                 InputConstants.KEY_R,
                 KEY_CATEGORY
         ));
@@ -66,10 +68,25 @@ public final class PrecisionSidearmsClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
     }
 
+    private static boolean isScreenOpen(Minecraft mc) {
+        try {
+            Method m = Minecraft.class.getMethod("getScreen");
+            return m.invoke(mc) != null;
+        } catch (Exception ignored) {
+        }
+        try {
+            Field f = Minecraft.class.getDeclaredField("screen");
+            f.setAccessible(true);
+            return f.get(mc) != null;
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
     private void onClientTick(Minecraft mc) {
         WeaponAnimationController.INSTANCE.tick(mc);
 
-        if (mc.player == null || mc.screen != null) {
+        if (mc.player == null || isScreenOpen(mc)) {
             wasFireDown = false;
             return;
         }
@@ -114,6 +131,7 @@ public final class PrecisionSidearmsClient implements ClientModInitializer {
     private static void spawnShotEffects(Minecraft mc, ShotEffectPayload payload) {
         ClientLevel level = mc.level;
         if (level == null) return;
+        RandomSource rng = level.getRandom();
 
         Vec3 start = payload.muzzlePos();
         Vec3 end = payload.impactPos();
@@ -138,9 +156,9 @@ public final class PrecisionSidearmsClient implements ClientModInitializer {
             level.addParticle(
                     ParticleTypes.SMOKE,
                     start.x, start.y, start.z,
-                    dir.x * 0.04 + (level.random.nextDouble() - 0.5) * 0.03,
-                    0.02 + level.random.nextDouble() * 0.02,
-                    dir.z * 0.04 + (level.random.nextDouble() - 0.5) * 0.03
+                    dir.x * 0.04 + (rng.nextDouble() - 0.5) * 0.03,
+                    0.02 + rng.nextDouble() * 0.02,
+                    dir.z * 0.04 + (rng.nextDouble() - 0.5) * 0.03
             );
         }
 
@@ -150,9 +168,9 @@ public final class PrecisionSidearmsClient implements ClientModInitializer {
         level.addParticle(
                 ParticleTypes.WAX_ON,
                 ejectPos.x, ejectPos.y, ejectPos.z,
-                right.x * 0.22 + (level.random.nextDouble() - 0.5) * 0.04,
-                0.15 + level.random.nextDouble() * 0.05,
-                right.z * 0.22 + (level.random.nextDouble() - 0.5) * 0.04
+                right.x * 0.22 + (rng.nextDouble() - 0.5) * 0.04,
+                0.15 + rng.nextDouble() * 0.05,
+                right.z * 0.22 + (rng.nextDouble() - 0.5) * 0.04
         );
 
         // Subtle delayed brass shell drop clink for local shooter
@@ -172,9 +190,9 @@ public final class PrecisionSidearmsClient implements ClientModInitializer {
                 level.addParticle(
                         ParticleTypes.LAVA,
                         end.x + n.x * 0.03, end.y + n.y * 0.03, end.z + n.z * 0.03,
-                        n.x * 0.14 + (level.random.nextDouble() - 0.5) * 0.12,
+                        n.x * 0.14 + (rng.nextDouble() - 0.5) * 0.12,
                         n.y * 0.14 + 0.06,
-                        n.z * 0.14 + (level.random.nextDouble() - 0.5) * 0.12
+                        n.z * 0.14 + (rng.nextDouble() - 0.5) * 0.12
                 );
             }
         } else if (payload.headshot()) {
@@ -182,9 +200,9 @@ public final class PrecisionSidearmsClient implements ClientModInitializer {
                 level.addParticle(
                         ParticleTypes.ENCHANTED_HIT,
                         end.x, end.y, end.z,
-                        (level.random.nextDouble() - 0.5) * 0.2,
+                        (rng.nextDouble() - 0.5) * 0.2,
                         0.12,
-                        (level.random.nextDouble() - 0.5) * 0.2
+                        (rng.nextDouble() - 0.5) * 0.2
                 );
             }
         }
