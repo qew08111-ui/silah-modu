@@ -26,6 +26,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -40,11 +41,54 @@ public final class PistolSpecialRenderer implements SpecialModelRenderer<PistolS
     private final FirearmSpec spec;
     private final Identifier meshId;
     private final Identifier textureId;
+    private RenderType cachedSolidMetal;
 
     public PistolSpecialRenderer(FirearmSpec spec) {
         this.spec = spec;
         this.meshId = PrecisionSidearmsMod.id("models/mesh/" + (spec.isDesertEagle() ? "desert_eagle.obj" : "glock17.obj"));
         this.textureId = PrecisionSidearmsMod.id("textures/weapon/" + (spec.isDesertEagle() ? "desert_eagle.png" : "glock17.png"));
+    }
+
+    private RenderType getSolidMetalRenderType() {
+        if (cachedSolidMetal != null) {
+            return cachedSolidMetal;
+        }
+        String[] singleArg = {
+                "entityCutout",
+                "entitySolid",
+                "entityTranslucent",
+                "entitySmoothCutout",
+                "itemEntityTranslucentCull"
+        };
+        for (String name : singleArg) {
+            try {
+                Method m = RenderTypes.class.getMethod(name, Identifier.class);
+                Object res = m.invoke(null, textureId);
+                if (res instanceof RenderType rt) {
+                    cachedSolidMetal = rt;
+                    return rt;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        String[] twoArg = {
+                "entityCutoutNoCull",
+                "entityCutout",
+                "entityTranslucent"
+        };
+        for (String name : twoArg) {
+            try {
+                Method m = RenderTypes.class.getMethod(name, Identifier.class, boolean.class);
+                Object res = m.invoke(null, textureId, true);
+                if (res instanceof RenderType rt) {
+                    cachedSolidMetal = rt;
+                    return rt;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        cachedSolidMetal = RenderTypes.eyes(textureId);
+        return cachedSolidMetal;
     }
 
     @Override
@@ -148,7 +192,7 @@ public final class PistolSpecialRenderer implements SpecialModelRenderer<PistolS
         float scale = spec.isDesertEagle() ? 1.05f : 0.96f;
         poseStack.scale(scale, scale, scale);
 
-        RenderType solidMetal = RenderTypes.entityCutoutNoCull(textureId);
+        RenderType solidMetal = getSolidMetalRenderType();
         RenderType emissive = RenderTypes.eyes(textureId);
 
         // 1. Stationary Frame, Grip, Barrel, Recoil Rod, Slide Stop
