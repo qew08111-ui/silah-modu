@@ -1,0 +1,52 @@
+name: Build Precision Sidearms (Minecraft 26.3 Fabric)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Setup Gradle 9.7.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.7.1'
+
+      - name: Build playable mod JAR
+        run: gradle build --no-daemon
+
+      - name: Verify compiled JAR contains bytecode & assets
+        run: |
+          JAR=$(ls build/libs/precision-sidearms-*.jar | grep -v sources | head -n 1)
+          echo "Inspecting $JAR"
+          test -n "$JAR"
+          jar tf "$JAR" | grep -q "com/precisionsidearms/PrecisionSidearmsMod.class"
+          jar tf "$JAR" | grep -q "fabric.mod.json"
+          jar tf "$JAR" | grep -q "assets/precision_sidearms/models/mesh/glock17.obj"
+          jar tf "$JAR" | grep -q "assets/precision_sidearms/models/mesh/desert_eagle.obj"
+          echo "VERIFIED: $JAR is a valid compiled Fabric mod."
+
+      - name: Upload compiled mod JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: precision-sidearms-1.0.0-mc26.3-fabric
+          path: |
+            build/libs/precision-sidearms-*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
