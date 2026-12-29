@@ -13,20 +13,21 @@ import com.precisionsidearms.render.ObjMeshLoader.Vertex;
 import com.precisionsidearms.weapon.FirearmSpec;
 import com.precisionsidearms.weapon.PistolItem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import java.util.List;
-import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Custom AAA SpecialModelRenderer for Minecraft 26.3 that renders the articulated high-poly
@@ -147,8 +148,8 @@ public final class PistolSpecialRenderer implements SpecialModelRenderer<PistolS
         float scale = spec.isDesertEagle() ? 1.05f : 0.96f;
         poseStack.scale(scale, scale, scale);
 
-        RenderType solidMetal = RenderType.entityCutoutNoCull(textureId);
-        RenderType emissive = RenderType.eyes(textureId);
+        RenderType solidMetal = RenderTypes.entityCutoutNoCull(textureId);
+        RenderType emissive = RenderTypes.eyes(textureId);
 
         // 1. Stationary Frame, Grip, Barrel, Recoil Rod, Slide Stop
         submitPart(poseStack, collector, solidMetal, mesh.getPart("frame"), packedLight, packedOverlay, 0xFFFFFFFF);
@@ -253,12 +254,12 @@ public final class PistolSpecialRenderer implements SpecialModelRenderer<PistolS
     }
 
     @Override
-    public void getExtents(Set<Vector3f> extents) {
-        extents.add(new Vector3f(-0.5f, -0.5f, -0.8f));
-        extents.add(new Vector3f(0.5f, 0.5f, 0.5f));
+    public void getExtents(Consumer<Vector3fc> extents) {
+        extents.accept(new Vector3f(-0.5f, -0.5f, -0.8f));
+        extents.accept(new Vector3f(0.5f, 0.5f, 0.5f));
     }
 
-    public record Unbaked(String weaponId) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(String weaponId) implements SpecialModelRenderer.Unbaked<RenderData> {
         public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(instance ->
                 instance.group(
                         com.mojang.serialization.Codec.STRING.fieldOf("weapon").forGetter(Unbaked::weaponId)
@@ -270,7 +271,7 @@ public final class PistolSpecialRenderer implements SpecialModelRenderer<PistolS
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(BakingContext context) {
+        public SpecialModelRenderer<RenderData> bake(BakingContext context) {
             FirearmSpec spec = "desert_eagle".equals(weaponId) ? FirearmSpec.DESERT_EAGLE : FirearmSpec.GLOCK_17;
             return new PistolSpecialRenderer(spec);
         }
