@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "precision_sidearms",
+  "version": "${version}",
+  "name": "Precision Sidearms",
+  "description": "AAA-fidelity Glock 17 (9x19mm) and Desert Eagle (.50 AE) handguns with articulated 3D meshes, procedural animations, realistic ballistics, and modern Data Components for Minecraft 26.3.",
+  "authors": ["Precision Sidearms Team"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.precisionsidearms.PrecisionSidearmsMod"
+    ],
+    "client": [
+      "com.precisionsidearms.PrecisionSidearmsClient"
+    ]
+  },
+  "mixins": [
+    "precision_sidearms.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

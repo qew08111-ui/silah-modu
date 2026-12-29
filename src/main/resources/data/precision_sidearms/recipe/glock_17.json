@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    " RC",
+    "  I"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "C": "minecraft:coal"
+  },
+  "result": {
+    "id": "precision_sidearms:glock_17",
+    "count": 1
+  }
+}

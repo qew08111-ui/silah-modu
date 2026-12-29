@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "precision_sidearms:item/pistol_display_base",
+    "model": {
+      "type": "precision_sidearms:pistol",
+      "weapon": "glock_17"
+    }
+  }
+}

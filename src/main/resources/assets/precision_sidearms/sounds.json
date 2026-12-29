@@ -1,0 +1,34 @@
+{
+  "glock17_fire": {
+    "subtitle": "subtitles.precision_sidearms.glock17_fire",
+    "sounds": [{ "name": "precision_sidearms:glock17_fire", "attenuation_distance": 48 }]
+  },
+  "deagle_fire": {
+    "subtitle": "subtitles.precision_sidearms.deagle_fire",
+    "sounds": [{ "name": "precision_sidearms:deagle_fire", "attenuation_distance": 64 }]
+  },
+  "slide_rack": {
+    "subtitle": "subtitles.precision_sidearms.slide_rack",
+    "sounds": ["precision_sidearms:slide_rack"]
+  },
+  "slide_lock": {
+    "subtitle": "subtitles.precision_sidearms.slide_lock",
+    "sounds": ["precision_sidearms:slide_lock"]
+  },
+  "mag_out": {
+    "subtitle": "subtitles.precision_sidearms.mag_out",
+    "sounds": ["precision_sidearms:mag_out"]
+  },
+  "mag_in": {
+    "subtitle": "subtitles.precision_sidearms.mag_in",
+    "sounds": ["precision_sidearms:mag_in"]
+  },
+  "dry_fire": {
+    "subtitle": "subtitles.precision_sidearms.dry_fire",
+    "sounds": ["precision_sidearms:dry_fire"]
+  },
+  "shell_drop": {
+    "subtitle": "subtitles.precision_sidearms.shell_drop",
+    "sounds": ["precision_sidearms:shell_drop"]
+  }
+}

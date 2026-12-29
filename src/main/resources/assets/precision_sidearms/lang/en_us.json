@@ -1,0 +1,18 @@
+{
+  "item.precision_sidearms.glock_17": "Glock 17",
+  "item.precision_sidearms.desert_eagle": "Desert Eagle (.50 AE)",
+  "item.precision_sidearms.ammo_9x19": "9x19mm Ammo",
+  "item.precision_sidearms.ammo_50ae": ".50 AE Ammo",
+  "itemGroup.precision_sidearms.sidearms_tab": "Precision Sidearms",
+  "key.precision_sidearms.reload": "Reload Sidearm",
+  "category.precision_sidearms": "Precision Sidearms",
+  "key.category.precision_sidearms.controls": "Precision Sidearms",
+  "subtitles.precision_sidearms.glock17_fire": "Glock 17 fires",
+  "subtitles.precision_sidearms.deagle_fire": "Desert Eagle thunders",
+  "subtitles.precision_sidearms.slide_rack": "Slide racks",
+  "subtitles.precision_sidearms.slide_lock": "Slide locks open",
+  "subtitles.precision_sidearms.mag_out": "Magazine removed",
+  "subtitles.precision_sidearms.mag_in": "Magazine inserted",
+  "subtitles.precision_sidearms.dry_fire": "Dry fire click",
+  "subtitles.precision_sidearms.shell_drop": "Brass casing drops"
+}
