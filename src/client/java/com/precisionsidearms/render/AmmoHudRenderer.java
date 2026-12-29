@@ -13,14 +13,14 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Minimal bottom-right tactical ammo HUD using Minecraft 26.3 GuiGraphicsExtractor.
- * Visible ONLY while holding Glock 17 or Desert Eagle; hidden when F1 HUD is hidden.
+ * Visible ONLY while holding Glock 17 or Desert Eagle.
  */
 public final class AmmoHudRenderer {
     public static final Identifier HUD_ID = PrecisionSidearmsMod.id("ammo_hud");
 
     public static void extract(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) {
+        if (mc.player == null) {
             return;
         }
         ItemStack stack = mc.player.getMainHandItem();
